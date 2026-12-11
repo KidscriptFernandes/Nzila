@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   CreatePlaceInput,
+  Locale,
   PlaceCategory,
   PlaceConversationDTO,
   PlaceDTO,
@@ -95,6 +96,16 @@ export function useSendPlaceMessage(placeId: string) {
         },
       );
     },
+  });
+}
+
+export function useTranslatePlaceMessage(placeId: string) {
+  return useMutation({
+    mutationFn: (input: { text: string; targetLanguage: Locale }) =>
+      api<{ translatedText: string }>(`/v1/places/${placeId}/messages/translate`, {
+        method: "POST",
+        body: input,
+      }),
   });
 }
 

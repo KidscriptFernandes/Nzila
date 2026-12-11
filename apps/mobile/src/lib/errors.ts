@@ -33,6 +33,10 @@ export function apiErrorMessage(error: unknown, t: TFunction): string {
         return t("errors.alreadyRated");
       case "WHATSAPP_NOT_CONFIGURED":
         return t("errors.whatsappUnavailable");
+      case "TRANSLATION_NOT_CONFIGURED":
+        return t("placeChat.translationUnavailable");
+      case "TRANSLATION_FAILED":
+        return t("placeChat.translationFailed");
       case "VALIDATION_ERROR":
         return t("errors.validation");
       case "RATE_LIMITED":

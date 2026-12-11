@@ -23,7 +23,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react-native";
-import type { PlaceDTO, PlaceMessageDTO } from "@nzila/shared";
+import type { Locale, PlaceDTO, PlaceMessageDTO } from "@nzila/shared";
 import { PlaceIcon } from "@/components/PlaceCard";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -72,6 +72,9 @@ export default function PlaceChatScreen() {
   const send = useSendPlaceMessage(placeId);
   const [draft, setDraft] = useState("");
   const [showDetails, setShowDetails] = useState(false);
+  const [translationLocale, setTranslationLocale] = useState<Locale>(
+    i18n.language === "en" || i18n.language === "fr" ? i18n.language : "pt-AO",
+  );
   const [photo, setPhoto] = useState<{
     uri: string;
     mime: PhotoMime;
@@ -216,6 +219,32 @@ export default function PlaceChatScreen() {
         </Text>
       </View>
 
+      <View className="flex-row flex-wrap items-center gap-2 px-5 pb-2">
+        <Text className="font-body text-[11px] text-ink-soft dark:text-night-muted">
+          {t("placeChat.translateTo")}
+        </Text>
+        {(["pt-AO", "en", "fr"] as const).map((locale) => (
+          <Pressable
+            key={locale}
+            accessibilityRole="button"
+            accessibilityState={{ selected: translationLocale === locale }}
+            onPress={() => setTranslationLocale(locale)}
+            className={`rounded-full border px-2.5 py-1 ${
+              translationLocale === locale
+                ? "border-nzila-red bg-nzila-red/10 dark:border-nzila-gold"
+                : "border-line bg-surface dark:border-night-line dark:bg-coal"
+            }`}
+          >
+            <Text className="font-body-semi text-[10px] text-ink dark:text-nzila-sand">
+              {t(`placeChat.languages.${locale}`)}
+            </Text>
+          </Pressable>
+        ))}
+        <Text className="basis-full font-body text-[10px] text-ink-soft dark:text-night-muted">
+          {t("placeChat.translationDisclaimer")}
+        </Text>
+      </View>
+
       {messages.isPending ? (
         <View className="gap-3 px-5 pt-2">
           <Skeleton className="h-16 w-3/4" />
@@ -266,6 +295,7 @@ export default function PlaceChatScreen() {
               own={item.authorId === currentUserId}
               time={formatTime(item.createdAt, i18n.language)}
               compact={isCompact}
+              targetLanguage={translationLocale}
             />
           )}
         />

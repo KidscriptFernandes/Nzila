@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { and, asc, eq, gte, ilike, lte, or, type SQL } from "drizzle-orm";
 import {
+  LOCALES,
   placeConversationsQuerySchema,
   placeMessageSchema,
   placeMessagesQuerySchema,
@@ -24,6 +25,7 @@ import {
   closePlaceRealtime,
   subscribeToPlace,
 } from "./realtime";
+import { translatePlaceMessage } from "./translation";
 
 const placeIdParams = z.object({ id: z.string().uuid() });
 const messageParams = z.object({
@@ -31,6 +33,10 @@ const messageParams = z.object({
   messageId: z.string().uuid(),
 });
 const liveQuery = z.object({ token: z.string().min(10) });
+const translateMessageSchema = z.object({
+  text: z.string().trim().min(1).max(500),
+  targetLanguage: z.enum(LOCALES),
+});
 
 export const placesRoutes: FastifyPluginAsyncZod = async (app) => {
   app.addHook("onClose", async () => {
@@ -178,6 +184,29 @@ export const placesRoutes: FastifyPluginAsyncZod = async (app) => {
       broadcastPlaceMessage(req.params.id, message);
 
       return reply.code(201).send(message);
+    },
+  );
+
+  app.post(
+    "/:id/messages/translate",
+    {
+      preHandler: app.authenticate,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: {
+        params: placeIdParams,
+        body: translateMessageSchema,
+        tags: ["places"],
+        summary: "Traduz uma mensagem de conversa",
+        security: [{ bearer: [] }],
+      },
+    },
+    async (req) => {
+      await fetchPublishedPlace(app.db, req.params.id);
+      const translatedText = await translatePlaceMessage(
+        req.body.text,
+        req.body.targetLanguage,
+      );
+      return { translatedText };
     },
   );
 

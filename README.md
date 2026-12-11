@@ -49,6 +49,44 @@ Edite `apps\api\.env` e preencha as credenciais da sua instância. A API precisa
 de `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Para validar
 tokens, configure também **uma** destas opções: `SUPABASE_JWT_SECRET` ou
 `SUPABASE_JWKS_URL`.
+Para ativar a tradução de mensagens nos chats, configure `LIBRETRANSLATE_URL`
+com o endereço da sua instância do LibreTranslate e, se necessário,
+`LIBRETRANSLATE_API_KEY`. A tradução só envia o texto à instância configurada
+quando a pessoa a solicita. O software é gratuito, mas o alojamento pode ter custos.
+
+Para executar uma instância local, instale o LibreTranslate e carregue apenas
+os idiomas usados pela app:
+
+```powershell
+python -m pip install libretranslate
+libretranslate --host 0.0.0.0 --load-only en,fr,pt
+```
+
+Configure `LIBRETRANSLATE_URL=http://localhost:5000` se a API estiver na mesma
+máquina. Se a API estiver noutro servidor ou contentor, use um endereço acessível
+por ela e mantenha o serviço protegido na rede.
+
+### Disponibilizar a tradução na app publicada
+
+A app móvel envia pedidos à API pública; não deve ligar diretamente ao
+LibreTranslate. Para uma publicação no Railway:
+
+1. Publique o LibreTranslate como um serviço separado no mesmo projeto e
+   ambiente Railway da API, ouvindo na porta configurada e com `en`, `fr` e
+   `pt` carregados.
+2. No serviço da API, defina `LIBRETRANSLATE_URL` para o endereço privado do
+   serviço, por exemplo `http://libretranslate.railway.internal:5000` se o
+   serviço se chamar `libretranslate` e ouvir na porta `5000`.
+3. Configure `LIBRETRANSLATE_API_KEY` apenas se a instância exigir uma chave e
+   volte a publicar a API.
+4. Publique uma nova versão da app com `EXPO_PUBLIC_API_URL` apontado para a
+   API pública. Neste repositório, o valor de produção configurado é
+   `https://nzilaapi-production.up.railway.app`.
+
+Não use `localhost` na configuração online: nesse ambiente, ele aponta para o
+próprio serviço da API, não para o LibreTranslate. O Railway encaminha pedidos
+entre serviços pelo DNS privado; não é necessário expor publicamente o
+LibreTranslate. O alojamento dos serviços pode ter custos.
 
 Em `apps\mobile\.env`, ajuste `EXPO_PUBLIC_API_URL` para apontar à API. O valor
 predefinido da API é `http://localhost:3333`. Num telemóvel físico, use o

@@ -18,6 +18,8 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   WHATSAPP_VERIFY_TOKEN: z.string().optional(),
   WHATSAPP_APP_SECRET: z.string().optional(),
+  LIBRETRANSLATE_URL: z.union([z.string().trim().url(), z.literal("")]).optional(),
+  LIBRETRANSLATE_API_KEY: z.string().trim().optional(),
   SENTRY_DSN: z.string().url().optional(),
 });
 
